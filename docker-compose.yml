@@ -1,0 +1,71 @@
+services:
+  # ---- PostgreSQL ----
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: payment_user
+      POSTGRES_PASSWORD: payment_pass
+      POSTGRES_DB: payment_polygon
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/sql/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payment_user -d payment_polygon"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ---- NestJS Backend ----
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: "4000"
+      DATABASE_URL: postgres://payment_user:payment_pass@postgres:5432/payment_polygon
+    ports:
+      - "4000:4000"
+    env_file:
+      - ./backend/.env
+
+  # ---- Next.js Frontend ----
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: ${NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID:-}
+        NEXT_PUBLIC_CHAIN_ID: ${NEXT_PUBLIC_CHAIN_ID:-80002}
+        NEXT_PUBLIC_RPC_URL: ${NEXT_PUBLIC_RPC_URL:-}
+        NEXT_PUBLIC_PAYMENT_CONTRACT_ADDRESS: ${NEXT_PUBLIC_PAYMENT_CONTRACT_ADDRESS:-}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./frontend/.env
+
+  # ---- Hardhat Contracts (on-demand) ----
+  # Usage:
+  #   docker compose run contracts npx hardhat compile
+  #   docker compose run contracts npx hardhat test
+  #   docker compose run contracts npm run deploy:amoy
+  contracts:
+    build:
+      context: ./contracts
+      dockerfile: Dockerfile
+    profiles:
+      - tools
+    env_file:
+      - ./contracts/.env
+
+volumes:
+  pgdata:

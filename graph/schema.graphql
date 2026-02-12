@@ -1,0 +1,11 @@
+type Payment @entity {
+  id: ID!
+  payer: Bytes!
+  merchant: Bytes!
+  token: Bytes!
+  amount: BigInt!
+  reference: String!
+  txHash: Bytes!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+}

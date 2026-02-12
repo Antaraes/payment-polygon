@@ -1,0 +1,14 @@
+{
+  "name": "payment-polygon-graph",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "codegen": "graph codegen",
+    "build": "graph build",
+    "deploy": "graph deploy --product hosted-service"
+  },
+  "devDependencies": {
+    "@graphprotocol/graph-cli": "^0.75.0",
+    "@graphprotocol/graph-ts": "^0.34.0"
+  }
+}

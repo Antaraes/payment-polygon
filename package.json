@@ -1,0 +1,16 @@
+{
+  "name": "payment-polygon",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "contracts",
+    "backend",
+    "frontend",
+    "graph"
+  ],
+  "scripts": {
+    "dev": "echo \"Use workspace scripts: npm --workspace frontend run dev, npm --workspace backend run start:dev, npm --workspace contracts run test\"",
+    "lint": "echo \"Add linters in each workspace\"",
+    "test": "echo \"Run tests per workspace\""
+  }
+}
