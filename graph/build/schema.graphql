@@ -1,0 +1,25 @@
+type Payment @entity {
+  id: ID!
+  payer: Payer!
+  merchant: Merchant!
+  token: Bytes!
+  amount: BigInt!
+  reference: String!
+  txHash: Bytes!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+}
+
+type Merchant @entity {
+  id: ID!
+  totalReceived: BigInt!
+  paymentCount: BigInt!
+  payments: [Payment!]! @derivedFrom(field: "merchant")
+}
+
+type Payer @entity {
+  id: ID!
+  totalSent: BigInt!
+  paymentCount: BigInt!
+  payments: [Payment!]! @derivedFrom(field: "payer")
+}

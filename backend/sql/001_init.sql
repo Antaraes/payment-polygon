@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS invoices (
   amount NUMERIC(78,0) NOT NULL,
   reference TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending',
+  tx_hash TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

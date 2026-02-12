@@ -46,4 +46,11 @@ export class InvoicesController {
       qrPayload
     };
   }
+
+  /** Check on-chain payment status via subgraph */
+  @Get(":id/status")
+  async checkStatus(@Param("id") id: string) {
+    const invoice = await this.invoices.checkPaymentStatus(id);
+    return { status: invoice.status, txHash: invoice.tx_hash };
+  }
 }

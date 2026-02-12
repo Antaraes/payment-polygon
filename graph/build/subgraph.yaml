@@ -1,0 +1,26 @@
+specVersion: 0.0.5
+schema:
+  file: schema.graphql
+dataSources:
+  - kind: ethereum
+    name: MerchantPayments
+    network: polygon-amoy
+    source:
+      address: "0x4c4C1aa459504478823fb040CBe53031408fF8D3"
+      abi: MerchantPayments
+      startBlock: 33500000
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Payment
+        - Merchant
+        - Payer
+      abis:
+        - name: MerchantPayments
+          file: MerchantPayments/abis/MerchantPayments.json
+      eventHandlers:
+        - event: PaymentReceived(indexed address,indexed address,indexed address,uint256,string)
+          handler: handlePaymentReceived
+      file: MerchantPayments/MerchantPayments.wasm
